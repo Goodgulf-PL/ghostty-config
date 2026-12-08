@@ -24,7 +24,7 @@ Testowane na Ghostty 1.4.0.
 Wymaga [Homebrew](https://brew.sh) (skrypt doinstaluje Ghostty, Fira Code i fastfetch, jeśli ich nie ma).
 
 ```bash
-git clone <URL-REPO> ~/ghostty-config
+git clone https://github.com/Goodgulf-PL/ghostty-config.git ~/ghostty-config
 cd ~/ghostty-config
 ./install.sh
 ```
