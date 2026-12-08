@@ -11,7 +11,7 @@ Moja konfiguracja terminala [Ghostty](https://ghostty.org) i powłoki zsh (macOS
 | Szablon na własne ustawienia zsh | `zsh/zshrc.local.example` | `~/.zshrc.local` (tylko jeśli go nie ma) |
 | Config atuin + motywy Catppuccin | `atuin/` | `~/.config/atuin/` |
 
-Testowane na Ghostty 1.4.0, atuin 18, zoxide 0.10, fzf 0.74.
+**Wymagany Ghostty 1.2.0 lub nowszy** (shader kursora korzysta z danych o kursorze dodanych w 1.2). Testowane na Ghostty 1.4.0, atuin 18, zoxide 0.10, fzf 0.74.
 
 ## Najważniejsze ustawienia
 
@@ -55,7 +55,7 @@ Tylko Ghostty, bez ruszania zsh:
 Skrypt **nie nadpisuje** niczego bez kopii: istniejące pliki zmienia na `*.bak-<data>`.
 
 Po instalacji:
-1. Uruchom ponownie Ghostty (albo przeładuj config: `Cmd+Shift+,`).
+1. Zamknij Ghostty całkowicie (`Cmd+Q`, nie tylko okno) i uruchom ponownie.
 2. Jeśli miałeś coś własnego w starym `~/.zshrc` (np. PATH, aliasy, zmienne), przenieś to z backupu `~/.zshrc.bak-<data>` do **`~/.zshrc.local`**. Ten plik ładuje się na końcu i skrypt nigdy go nie nadpisuje.
 3. Zaimportuj dotychczasową historię komend do atuin:
    ```bash
@@ -87,15 +87,42 @@ cp -n zsh/zshrc.local.example ~/.zshrc.local
 cp -R atuin/* ~/.config/atuin/
 ```
 
-> **Uwaga (macOS):** jeśli istnieje plik
-> `~/Library/Application Support/com.mitchellh.ghostty/config`, Ghostty wczyta go **po**
-> `~/.config/ghostty/config` i jego ustawienia wygrają. Usuń go albo przenieś.
+> **Uwaga (macOS):** Ghostty czyta kilka plików configu i późniejsze nadpisują wcześniejsze.
+> Jeśli istnieje któryś z tych plików, przenieś go w inne miejsce (skrypt robi to sam):
+> - `~/.config/ghostty/config.ghostty`
+> - `~/Library/Application Support/com.mitchellh.ghostty/config`
+> - `~/Library/Application Support/com.mitchellh.ghostty/config.ghostty`
 
 Sprawdzenie, czy config Ghostty jest poprawny:
 
 ```bash
 ghostty +validate-config
 ```
+
+## Shadery nie działają?
+
+Ghostty **nie pokazuje błędów shaderów**: jeśli shader się nie skompiluje, jest po cichu pomijany (błąd trafia tylko do logu). Sprawdź po kolei:
+
+1. **Wersja Ghostty:** menu *Ghostty → About Ghostty*. Musi być **1.2.0 lub nowsza**, inaczej shader kursora (`cursor_blaze_tapered`) nie zadziała. Aktualizacja: *Ghostty → Check for Updates…* albo
+   ```bash
+   brew upgrade --cask ghostty
+   ```
+2. **Pełny restart:** `Cmd+Q` i uruchomienie od nowa.
+3. **Czy Ghostty widzi shadery:** w terminalu Ghostty uruchom
+   ```bash
+   ghostty +show-config | grep custom-shader
+   ```
+   Powinny być dwie linie z `cursor_blaze_tapered.glsl` i `singularity.glsl`. Jeśli ich nie ma, inny plik configu je nadpisuje (patrz uwaga wyżej).
+4. **Czy pliki są na miejscu:**
+   ```bash
+   ls ~/.config/ghostty/shaders/cursor_blaze_tapered.glsl ~/.config/ghostty/shaders/singularity.glsl
+   ```
+5. **Log błędów kompilacji shaderów:** uruchom poniższe, a potem otwórz nowe okno Ghostty:
+   ```bash
+   log stream --level debug --predicate 'subsystem == "com.mitchellh.ghostty"' | grep -i shader
+   ```
+
+Efekty są subtelne: `singularity` to delikatne animowane tło (widać je dzięki przezroczystości 0.8), a `cursor_blaze_tapered` rysuje smugę dopiero **przy ruchu kursora**, np. przy skakaniu po słowach (`Alt+←/→`) albo w edytorze.
 
 ## Personalizacja
 

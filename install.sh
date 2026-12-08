@@ -12,7 +12,8 @@ WITH_ZSH=1
 [ "${1:-}" = "--no-zsh" ] && WITH_ZSH=0
 
 GHOSTTY_DIR="$HOME/.config/ghostty"
-APP_SUPPORT_CFG="$HOME/Library/Application Support/com.mitchellh.ghostty/config"
+APP_SUPPORT_DIR="$HOME/Library/Application Support/com.mitchellh.ghostty"
+GHOSTTY_MIN_VERSION="1.2.0"  # od 1.2.0 shadery dostają pozycję kursora (cursor_blaze_tapered)
 FASTFETCH_DIR="$HOME/.config/fastfetch"
 ATUIN_DIR="$HOME/.config/atuin"
 ZSH_DIR="$HOME/.oh-my-zsh"
@@ -48,16 +49,37 @@ else
 fi
 
 echo "==> Ghostty"
+ghostty_version() {
+  local app
+  for app in /Applications/Ghostty.app "$HOME/Applications/Ghostty.app"; do
+    [ -d "$app" ] && { defaults read "$app/Contents/Info.plist" CFBundleShortVersionString 2>/dev/null; return; }
+  done
+}
+version_ok() { [ "$(printf '%s\n%s\n' "$GHOSTTY_MIN_VERSION" "$1" | sort -V | head -1)" = "$GHOSTTY_MIN_VERSION" ]; }
+
+ver="$(ghostty_version || true)"
+if [ -z "$ver" ]; then
+  echo "  UWAGA: nie znalazłem Ghostty.app — zainstaluj Ghostty >= $GHOSTTY_MIN_VERSION."
+elif version_ok "$ver"; then
+  echo "  wersja $ver: OK"
+elif command -v brew >/dev/null 2>&1 && brew list --cask ghostty >/dev/null 2>&1; then
+  echo "  wersja $ver jest za stara dla shadera kursora — aktualizuję"
+  brew upgrade --cask ghostty
+else
+  echo "  UWAGA: Ghostty $ver jest za stary (potrzebny >= $GHOSTTY_MIN_VERSION) — shader kursora nie zadziała."
+  echo "         Zaktualizuj: menu Ghostty > Check for Updates…"
+fi
 mkdir -p "$GHOSTTY_DIR"
 backup "$GHOSTTY_DIR/config" "$REPO_DIR/ghostty/config"
 backup "$GHOSTTY_DIR/shaders" "$REPO_DIR/ghostty/shaders"
 rm -rf "$GHOSTTY_DIR/shaders"  # identyczny z repo albo już w backupie
 cp "$REPO_DIR/ghostty/config" "$GHOSTTY_DIR/config"
 cp -R "$REPO_DIR/ghostty/shaders" "$GHOSTTY_DIR/shaders"
-# Na macOS Ghostty czyta też config z Application Support i on wygrywa z ~/.config.
-if [ -f "$APP_SUPPORT_CFG" ] && [ ! -L "$APP_SUPPORT_CFG" ]; then
-  backup "$APP_SUPPORT_CFG"
-fi
+# Ghostty czyta też inne pliki configu (config.ghostty, Application Support), które
+# mogą nadpisać nasz, np. pustym `custom-shader =`. Odkładamy je na bok.
+for other in "$GHOSTTY_DIR/config.ghostty" "$APP_SUPPORT_DIR/config" "$APP_SUPPORT_DIR/config.ghostty"; do
+  backup "$other"
+done
 
 echo "==> fastfetch"
 mkdir -p "$FASTFETCH_DIR"
@@ -107,7 +129,7 @@ fi
 
 echo
 echo "Gotowe."
-echo " - Uruchom ponownie Ghostty (albo Cmd+Shift+, żeby przeładować config)."
+echo " - Zamknij Ghostty całkowicie (Cmd+Q) i uruchom ponownie."
 if [ "$WITH_ZSH" = 1 ]; then
   echo " - Jeśli miałeś własne rzeczy w starym ~/.zshrc (backup obok), przenieś je do ~/.zshrc.local."
   echo " - Import dotychczasowej historii do atuin: atuin import auto"
