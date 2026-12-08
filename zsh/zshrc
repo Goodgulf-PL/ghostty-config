@@ -1,0 +1,50 @@
+# ~/.zshrc — z repo ghostty-config
+# Własne rzeczy (PATH, aliasy, zmienne) wpisuj do ~/.zshrc.local — ten plik
+# może zostać nadpisany przy ponownym uruchomieniu install.sh.
+
+# --- oh-my-zsh -------------------------------------------------------------
+export ZSH="$HOME/.oh-my-zsh"
+ZSH_THEME="robbyrussell"
+
+ENABLE_CORRECTION="true"        # podpowiada poprawki literówek w komendach
+COMPLETION_WAITING_DOTS="true"  # kropki podczas czekania na dopełnianie
+HIST_STAMPS="yyyy-mm-dd"        # format daty w `history`
+
+plugins=(
+  git
+  zsh-autosuggestions       # szara podpowiedź z historii (→ akceptuje)
+  fast-syntax-highlighting  # kolorowanie składni w linii poleceń
+  themes                    # komenda `theme` / `lstheme`
+  colored-man-pages
+  zsh-autocomplete          # lista podpowiedzi na żywo podczas pisania
+)
+
+source "$ZSH/oh-my-zsh.sh"
+
+# --- aliasy ----------------------------------------------------------------
+alias python='python3'
+alias pip='pip3'
+
+# --- fzf (Ctrl+T pliki, Alt+C katalogi) — kolory Catppuccin Mocha ---------
+export FZF_DEFAULT_OPTS=" \
+--color=bg+:#313244,spinner:#f5e0dc,hl:#f38ba8 \
+--color=fg:#cdd6f4,header:#f38ba8,info:#cba6f7,pointer:#f5e0dc \
+--color=marker:#b4befe,fg+:#cdd6f4,prompt:#cba6f7,hl+:#f38ba8 \
+--color=selected-bg:#45475a \
+--color=border:#313244,label:#cdd6f4"
+command -v fzf >/dev/null && source <(fzf --zsh)
+
+# --- fastfetch przy starcie, tylko w Ghostty -------------------------------
+if [[ -o interactive ]] && [[ "$TERM" = xterm-ghostty ]]; then
+  command -v fastfetch >/dev/null && fastfetch
+fi
+
+# --- atuin (historia z wyszukiwaniem pod Ctrl+R) i zoxide (`z katalog`) ----
+# atuin po fzf, żeby to on przejął Ctrl+R
+command -v atuin  >/dev/null && eval "$(atuin init zsh)"
+command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
+
+export PATH="$HOME/.local/bin:$PATH"
+
+# --- lokalne ustawienia (nie są w repo) ------------------------------------
+[[ -f "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"

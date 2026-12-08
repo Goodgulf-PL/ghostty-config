@@ -1,0 +1,8 @@
+# ~/.zshrc.local — Twoje prywatne ustawienia zsh (ładowane na końcu ~/.zshrc).
+# Nie trafia do repo, install.sh go nie nadpisuje.
+#
+# Przykłady:
+# export PATH="$HOME/.cargo/bin:$PATH"
+# export EDITOR=nvim
+# alias ll='ls -la'
+# unalias g   # wyłączenie aliasu `g` z wtyczki git
